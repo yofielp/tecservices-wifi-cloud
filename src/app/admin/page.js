@@ -15,7 +15,6 @@ export default function AdminDashboard() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
-  // Datos principales
   const [sites, setSites] = useState([]);
   const [selectedSiteId, setSelectedSiteId] = useState('');
   const [devices, setDevices] = useState([]);
@@ -27,7 +26,6 @@ export default function AdminDashboard() {
   const [couponSearch, setCouponSearch] = useState('');
   const [leadSearch, setLeadSearch] = useState('');
 
-  // Formulario de edición de sede
   const [siteForm, setSiteForm] = useState({
     name: '',
     slug: '',
@@ -55,7 +53,6 @@ export default function AdminDashboard() {
     legal_clauses: ''
   });
 
-  // Formulario nuevo router
   const [newDevice, setNewDevice] = useState({
     name: '',
     model: 'RouterBOARD hAP ac2',
@@ -83,9 +80,7 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    if (session) {
-      loadSites();
-    }
+    if (session) loadSites();
   }, [session]);
 
   useEffect(() => {
@@ -315,477 +310,675 @@ export default function AdminDashboard() {
     ? `${window.location.origin}/p/${siteForm.slug || 'la-victoria'}`
     : `https://tecservices-wifi-cloud.vercel.app/p/${siteForm.slug || 'la-victoria'}`;
 
+  const stylesTag = (
+    <style>{`
+      :root {
+        --slate-950: #020617;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-600: #475569;
+        --slate-500: #64748b;
+        --slate-400: #94a3b8;
+        --slate-300: #cbd5e1;
+        --slate-200: #e2e8f0;
+        --slate-100: #f1f5f9;
+        --slate-50: #f8fafc;
+        --blue-700: #1d4ed8;
+        --blue-600: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50: #eff6ff;
+        --emerald-700: #047857;
+        --emerald-600: #059669;
+        --emerald-500: #10b981;
+        --emerald-100: #d1fae5;
+        --emerald-50: #ecfdf5;
+        --amber-800: #92400e;
+        --amber-500: #f59e0b;
+        --amber-100: #fef3c7;
+        --rose-700: #be123c;
+        --rose-50: #fff1f2;
+        --radius-xl: 16px;
+        --radius-lg: 12px;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+        --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+        --shadow-xl: 0 20px 35px -10px rgba(15, 23, 42, 0.28);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+        background-color: var(--slate-100);
+        color: var(--slate-800);
+        line-height: 1.45;
+        min-height: 100vh;
+      }
+      button, input, select, textarea { font-family: inherit; }
+      button { cursor: pointer; }
+      .saas-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--slate-100); }
+      .topbar {
+        background: var(--slate-900);
+        color: #fff;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        border-bottom: 1px solid var(--slate-800);
+        box-shadow: var(--shadow-md);
+      }
+      .topbar-inner {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 0.7rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .brand-wrap { display: flex; align-items: center; gap: 0.75rem; }
+      .brand-icon {
+        width: 38px; height: 38px; border-radius: 11px;
+        background: linear-gradient(135deg, var(--blue-600), var(--emerald-500));
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 0.9rem; color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      }
+      .brand-title-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .brand-title { font-weight: 800; font-size: 0.98rem; color: #fff; }
+      .brand-badge {
+        font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+        padding: 0.15rem 0.5rem; border-radius: 999px;
+        background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+      .brand-sub { font-size: 0.72rem; color: var(--slate-400); }
+      .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+      .site-selector-box {
+        display: flex; align-items: center; gap: 0.45rem;
+        background: var(--slate-800); border: 1px solid var(--slate-700);
+        padding: 0.38rem 0.7rem; border-radius: var(--radius-lg);
+      }
+      .site-selector {
+        background: transparent; border: none; color: #fff;
+        font-weight: 700; font-size: 0.8rem; outline: none;
+      }
+      .site-selector option { color: var(--slate-900); background: #fff; }
+      .container {
+        max-width: 1360px; width: 100%; margin: 0 auto;
+        padding: 1.25rem 1rem 2.5rem; flex: 1;
+        display: flex; flex-direction: column; gap: 1.2rem;
+      }
+      .card {
+        background: #fff; border: 1px solid var(--slate-200);
+        border-radius: var(--radius-xl); box-shadow: var(--shadow-sm);
+      }
+      .admin-nav-bar { padding: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+      .admin-tab {
+        border: 1px solid transparent; background: transparent; color: var(--slate-600);
+        font-size: 0.78rem; font-weight: 700; padding: 0.5rem 0.85rem; border-radius: 10px;
+        transition: all 0.15s ease;
+      }
+      .admin-tab:hover { background: var(--slate-100); color: var(--slate-900); }
+      .admin-tab.active {
+        background: var(--blue-50); color: var(--blue-700);
+        border-color: #bfdbfe; font-weight: 800;
+      }
+      .kpi-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem;
+      }
+      .kpi-card { padding: 1.05rem 1.15rem; }
+      .kpi-label { font-size: 0.74rem; font-weight: 700; color: var(--slate-500); }
+      .kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--slate-900); margin: 0.2rem 0; }
+      .kpi-sub { font-size: 0.72rem; color: var(--slate-500); }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+      @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+      .panel-box { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.9rem; }
+      .panel-title { font-size: 0.95rem; font-weight: 800; color: var(--slate-900); }
+      .panel-sub { font-size: 0.75rem; color: var(--slate-500); }
+      .form-label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-700); margin-bottom: 0.25rem; }
+      .form-input, .form-textarea {
+        width: 100%; border: 1px solid var(--slate-300); border-radius: 10px;
+        padding: 0.5rem 0.7rem; font-size: 0.79rem; color: var(--slate-900); background: #fff; outline: none;
+      }
+      .form-input:focus, .form-textarea:focus {
+        border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+      .switch-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        padding: 0.6rem 0.8rem; background: var(--slate-50);
+        border: 1px solid var(--slate-200); border-radius: 10px; font-size: 0.76rem; font-weight: 700;
+      }
+      .switch-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--emerald-600); }
+      .btn-primary {
+        border: none; border-radius: 10px; padding: 0.62rem 1rem;
+        background: var(--blue-600); color: #fff; font-size: 0.8rem; font-weight: 800;
+        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+      }
+      .btn-primary:hover { background: var(--blue-700); }
+      .btn-dark {
+        border: 1px solid var(--slate-700); border-radius: 10px; padding: 0.5rem 0.85rem;
+        background: var(--slate-800); color: #fff; font-size: 0.76rem; font-weight: 700;
+        text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+      }
+      .btn-dark:hover { background: var(--slate-700); }
+      .btn-emerald {
+        border: none; border-radius: 9px; padding: 0.42rem 0.75rem;
+        background: var(--emerald-600); color: #fff; font-size: 0.73rem; font-weight: 800;
+      }
+      .btn-emerald:hover { background: var(--emerald-700); }
+      .badge {
+        display: inline-flex; align-items: center; padding: 0.16rem 0.55rem;
+        border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+      }
+      .badge-emerald { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid #a7f3d0; }
+      .badge-amber { background: var(--amber-100); color: var(--amber-800); border: 1px solid #fde68a; }
+      .table-wrap { width: 100%; overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.78rem; }
+      th {
+        padding: 0.68rem 0.75rem; font-size: 0.69rem; text-transform: uppercase;
+        letter-spacing: 0.04em; color: var(--slate-500);
+        border-bottom: 1px solid var(--slate-200); background: var(--slate-50);
+      }
+      td { padding: 0.72rem 0.75rem; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+      tr:hover td { background: var(--slate-50); }
+      .console-box {
+        background: var(--slate-900); color: var(--slate-200); border-radius: var(--radius-xl);
+        padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.75rem;
+      }
+      .console-pre {
+        background: var(--slate-950); border: 1px solid var(--slate-800); border-radius: 10px;
+        padding: 0.75rem; overflow-x: auto; font-size: 0.71rem; color: #cbd5e1; white-space: pre-wrap;
+      }
+      .device-card {
+        background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-lg);
+        padding: 0.9rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.76rem;
+      }
+      .toast-box {
+        position: fixed; bottom: 1rem; right: 1rem; z-index: 60;
+        background: var(--slate-900); color: #fff; border: 1px solid var(--slate-700);
+        padding: 0.7rem 1rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700;
+        box-shadow: var(--shadow-xl);
+      }
+      .login-wrap {
+        min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        background: var(--slate-900); padding: 1rem;
+      }
+      .login-card {
+        background: #fff; border-radius: var(--radius-xl); padding: 1.6rem;
+        width: 100%; max-width: 390px; box-shadow: var(--shadow-xl);
+        display: flex; flex-direction: column; gap: 0.9rem;
+      }
+    `}</style>
+  );
+
   if (authLoading) {
-    return <div className="min-h-screen flex items-center justify-center bg-slate-100 text-slate-600 font-semibold">Cargando Tecservices Wi-Fi Cloud...</div>;
+    return (
+      <>
+        {stylesTag}
+        <div className="login-wrap">
+          <div style={{ color: '#cbd5e1', fontWeight: 700 }}>Cargando Tecservices Wi-Fi Cloud...</div>
+        </div>
+      </>
+    );
   }
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 p-4">
-        <form onSubmit={handleLogin} className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-blue-600">Tecservices Wi-Fi Cloud</span>
-            <h1 className="text-xl font-extrabold text-slate-900 mt-1">Acceso Administrativo</h1>
-            <p className="text-xs text-slate-500">Gestiona portales cautivos, cupones y routers MikroTik</p>
-          </div>
-          {authError && <div className="p-2.5 text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">{authError}</div>}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Correo electrónico</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm">
-            Iniciar Sesión
-          </button>
-        </form>
-      </div>
+      <>
+        {stylesTag}
+        <div className="login-wrap">
+          <form onSubmit={handleLogin} className="login-card">
+            <div>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', color: '#2563eb' }}>
+                Tecservices Wi-Fi Cloud
+              </div>
+              <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', marginTop: '0.2rem' }}>
+                Acceso Administrativo
+              </h1>
+              <p style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                Portales cautivos, cupones y routers MikroTik
+              </p>
+            </div>
+
+            {authError && (
+              <div style={{ background: '#fff1f2', color: '#be123c', border: '1px solid #fecdd3', padding: '0.6rem', borderRadius: '8px', fontSize: '0.75rem' }}>
+                {authError}
+              </div>
+            )}
+
+            <div>
+              <label className="form-label">Correo electrónico</label>
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="form-input" />
+            </div>
+
+            <div>
+              <label className="form-label">Contraseña</label>
+              <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="form-input" />
+            </div>
+
+            <button type="submit" className="btn-primary" style={{ width: '100%' }}>
+              Iniciar Sesión
+            </button>
+          </form>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col">
-      {toast && (
-        <div className="fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg border border-slate-700">
-          {toast}
-        </div>
-      )}
+    <>
+      {stylesTag}
+      <div className="saas-shell">
+        {toast && <div className="toast-box">{toast}</div>}
 
-      {/* Barra Superior */}
-      <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center font-extrabold text-sm">
-              TW
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-extrabold text-sm md:text-base">Tecservices Wi-Fi Cloud</h1>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  En Línea
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">Gestión de Portales Cautivos, Leads y MikroTik</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={selectedSiteId}
-              onChange={(e) => setSelectedSiteId(e.target.value)}
-              className="bg-slate-800 border border-slate-700 text-white text-xs font-bold rounded-lg px-3 py-2 outline-none"
-            >
-              {sites.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
-
-            <a
-              href={`/p/${siteForm.slug || 'la-victoria'}`}
-              target="_blank"
-              rel="noreferrer"
-              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg"
-            >
-              Ver Portal Cautivo
-            </a>
-
-            <button
-              onClick={handleLogout}
-              className="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-lg"
-            >
-              Salir
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
-        {/* Pestañas de Navegación */}
-        <nav className="bg-white p-2 rounded-xl border border-slate-200 flex flex-wrap gap-1.5 shadow-sm">
-          {[
-            { id: 'overview', label: 'Resumen & Telemetría' },
-            { id: 'portal', label: 'Publicidad & Diseño Portal' },
-            { id: 'coupons', label: `Cupones & Caja (${coupons.length})` },
-            { id: 'leads', label: `Clientes / Leads (${leads.length})` },
-            { id: 'mikrotik', label: `Routers & Scripts MikroTik (${devices.length})` }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
-                activeTab === tab.id
-                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                  : 'text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
-
-        {/* TAB 1: RESUMEN & TELEMETRÍA */}
-        {activeTab === 'overview' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <p className="text-xs font-bold text-slate-500">Clientes Capturados (Leads)</p>
-                <p className="text-2xl font-extrabold text-slate-900 mt-1">{leads.length}</p>
-                <p className="text-[11px] text-emerald-600 font-semibold mt-1">Con consentimiento Ley 1581</p>
-              </div>
-              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <p className="text-xs font-bold text-slate-500">Cupones Emitidos</p>
-                <p className="text-2xl font-extrabold text-slate-900 mt-1">{coupons.length}</p>
-                <p className="text-[11px] text-slate-500 mt-1">{redeemedCount} canjeados en caja</p>
-              </div>
-              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <p className="text-xs font-bold text-slate-500">Tasa de Canje en Local</p>
-                <p className="text-2xl font-extrabold text-blue-600 mt-1">
-                  {coupons.length > 0 ? Math.round((redeemedCount / coupons.length) * 100) : 0}%
-                </p>
-                <p className="text-[11px] text-slate-500 mt-1">Conversión Wi-Fi a venta</p>
-              </div>
-              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <p className="text-xs font-bold text-slate-500">Estado Router Principal</p>
-                <p className="text-2xl font-extrabold text-emerald-600 mt-1">
-                  {activeDevice ? activeDevice.status?.toUpperCase() : 'SIN ROUTER'}
-                </p>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  {activeDevice ? `${activeDevice.name} (${activeDevice.model})` : 'Registra un MikroTik'}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
-                <h2 className="font-extrabold text-sm text-slate-900">Enlace Público del Portal Cautivo</h2>
-                <p className="text-xs text-slate-500">
-                  Esta es la URL a la que el router MikroTik redirige a los clientes al conectarse al Wi-Fi:
-                </p>
-                <div className="flex items-center gap-2">
-                  <input readOnly value={portalUrl} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono" />
-                  <button onClick={() => copyText(portalUrl, 'URL del portal')} className="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg shrink-0">
-                    Copiar
-                  </button>
-                </div>
-              </div>
-
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
-                <h2 className="font-extrabold text-sm text-slate-900">Últimos Cupones Emitidos</h2>
-                {coupons.length === 0 ? (
-                  <p className="text-xs text-slate-500">Aún no se han generado cupones en esta sede.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {coupons.slice(0, 4).map((c) => (
-                      <div key={c.id} className="flex items-center justify-between text-xs p-2.5 bg-slate-50 rounded-lg border border-slate-200">
-                        <div>
-                          <span className="font-mono font-extrabold text-slate-900">{c.code}</span>
-                          <span className="text-slate-500 ml-2">{c.wifi_leads?.full_name || 'Cliente Wi-Fi'}</span>
-                        </div>
-                        <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${c.status === 'redeemed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
-                          {c.status === 'redeemed' ? 'Canjeado' : 'Activo'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: PUBLICIDAD & DISEÑO PORTAL */}
-        {activeTab === 'portal' && (
-          <form onSubmit={handleSaveSite} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-              <h2 className="font-extrabold text-base text-slate-900">Identidad, Colores y Contacto</h2>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Nombre de la Sede</label>
-                  <input value={siteForm.name} onChange={(e) => setSiteForm({ ...siteForm, name: e.target.value })} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Slug URL (solo lectura)</label>
-                  <input readOnly value={siteForm.slug} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-500" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Color Primario</label>
-                  <input type="color" value={siteForm.primary_color} onChange={(e) => setSiteForm({ ...siteForm, primary_color: e.target.value })} className="w-full h-9 border border-slate-300 rounded-lg p-1" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Color Acento / Botones</label>
-                  <input type="color" value={siteForm.accent_color} onChange={(e) => setSiteForm({ ...siteForm, accent_color: e.target.value })} className="w-full h-9 border border-slate-300 rounded-lg p-1" />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="text-xs font-bold text-slate-700">Mostrar datos de contacto y horario</span>
-                <input type="checkbox" checked={siteForm.show_contact} onChange={(e) => setSiteForm({ ...siteForm, show_contact: e.target.checked })} className="w-4 h-4" />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Dirección</label>
-                  <input value={siteForm.address} onChange={(e) => setSiteForm({ ...siteForm, address: e.target.value })} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Teléfono / WhatsApp</label>
-                  <input value={siteForm.phone} onChange={(e) => setSiteForm({ ...siteForm, phone: e.target.value })} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Horario</label>
-                  <input value={siteForm.schedule} onChange={(e) => setSiteForm({ ...siteForm, schedule: e.target.value })} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="text-xs font-bold text-slate-700">Mostrar botones de Redes Sociales</span>
-                <input type="checkbox" checked={siteForm.show_socials} onChange={(e) => setSiteForm({ ...siteForm, show_socials: e.target.checked })} className="w-4 h-4" />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input placeholder="URL Instagram" value={siteForm.instagram_url} onChange={(e) => setSiteForm({ ...siteForm, instagram_url: e.target.value })} className="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                <input placeholder="URL Facebook" value={siteForm.facebook_url} onChange={(e) => setSiteForm({ ...siteForm, facebook_url: e.target.value })} className="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                <input placeholder="URL TikTok" value={siteForm.tiktok_url} onChange={(e) => setSiteForm({ ...siteForm, tiktok_url: e.target.value })} className="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                <input placeholder="URL WhatsApp (https://wa.me/...)" value={siteForm.whatsapp_url} onChange={(e) => setSiteForm({ ...siteForm, whatsapp_url: e.target.value })} className="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-              </div>
-            </div>
-
-            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-              <h2 className="font-extrabold text-base text-slate-900">Banner Promocional, Cupón y Ley 1581</h2>
-
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="text-xs font-bold text-slate-700">Mostrar Banner Principal</span>
-                <input type="checkbox" checked={siteForm.show_banner} onChange={(e) => setSiteForm({ ...siteForm, show_banner: e.target.checked })} className="w-4 h-4" />
-              </div>
-
+        <header className="topbar">
+          <div className="topbar-inner">
+            <div className="brand-wrap">
+              <div className="brand-icon">TW</div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Título del Banner</label>
-                <input value={siteForm.banner_title} onChange={(e) => setSiteForm({ ...siteForm, banner_title: e.target.value })} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Subtítulo / Descripción</label>
-                <input value={siteForm.banner_subtitle} onChange={(e) => setSiteForm({ ...siteForm, banner_subtitle: e.target.value })} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-              </div>
-
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="text-xs font-bold text-slate-700">Mostrar Botón de Acción (CTA)</span>
-                <input type="checkbox" checked={siteForm.show_cta} onChange={(e) => setSiteForm({ ...siteForm, show_cta: e.target.checked })} className="w-4 h-4" />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input placeholder="Texto del botón (Ej: Ver Catálogo)" value={siteForm.cta_text} onChange={(e) => setSiteForm({ ...siteForm, cta_text: e.target.value })} className="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                <input placeholder="Enlace destino (https://...)" value={siteForm.cta_url} onChange={(e) => setSiteForm({ ...siteForm, cta_url: e.target.value })} className="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-              </div>
-
-              <div className="border-t border-slate-200 pt-3 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-slate-800">Cupón Automático al Conectarse</span>
-                  <input type="checkbox" checked={siteForm.coupon_enabled} onChange={(e) => setSiteForm({ ...siteForm, coupon_enabled: e.target.checked })} className="w-4 h-4" />
+                <div className="brand-title-row">
+                  <span className="brand-title">Tecservices Wi-Fi Cloud</span>
+                  <span className="brand-badge">En Línea</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <input placeholder="Nombre bono" value={siteForm.coupon_title} onChange={(e) => setSiteForm({ ...siteForm, coupon_title: e.target.value })} className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
-                  <input placeholder="Valor (10% DCTO)" value={siteForm.coupon_value} onChange={(e) => setSiteForm({ ...siteForm, coupon_value: e.target.value })} className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
-                  <input type="number" placeholder="Días validez" value={siteForm.coupon_days} onChange={(e) => setSiteForm({ ...siteForm, coupon_days: e.target.value })} className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
-                </div>
+                <div className="brand-sub">Portal Cautivo SaaS • Leads, Cupones & MikroTik</div>
+              </div>
+            </div>
+
+            <div className="topbar-controls">
+              <div className="site-selector-box">
+                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8' }}>Sede:</span>
+                <select
+                  value={selectedSiteId}
+                  onChange={(e) => setSelectedSiteId(e.target.value)}
+                  className="site-selector"
+                >
+                  {sites.map((s) => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Cláusula Legal (Ley 1581 de 2012)</label>
-                <textarea rows={2} value={siteForm.legal_clauses} onChange={(e) => setSiteForm({ ...siteForm, legal_clauses: e.target.value })} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-              </div>
+              <a href={`/p/${siteForm.slug || 'la-victoria'}`} target="_blank" rel="noreferrer" className="btn-dark" style={{ background: '#2563eb', borderColor: '#2563eb' }}>
+                Ver Portal Cautivo
+              </a>
 
-              <button type="submit" disabled={saving} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">
-                {saving ? 'Guardando cambios...' : 'Guardar Todos los Cambios'}
+              <button onClick={handleLogout} className="btn-dark">
+                Salir
               </button>
             </div>
-          </form>
-        )}
-
-        {/* TAB 3: CUPONES & CAJA */}
-        {activeTab === 'coupons' && (
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-extrabold text-base text-slate-900">Cupones Emitidos y Canje en Caja</h2>
-                <p className="text-xs text-slate-500">Valida el código presentado por el cliente en mostrador</p>
-              </div>
-              <input
-                placeholder="Buscar por código, nombre o celular..."
-                value={couponSearch}
-                onChange={(e) => setCouponSearch(e.target.value)}
-                className="border border-slate-300 rounded-lg px-3 py-2 text-xs w-64"
-              />
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                    <th className="p-3">Código</th>
-                    <th className="p-3">Cliente / WhatsApp</th>
-                    <th className="p-3">Beneficio</th>
-                    <th className="p-3">Vencimiento</th>
-                    <th className="p-3">Estado</th>
-                    <th className="p-3">Acción</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredCoupons.length === 0 ? (
-                    <tr><td colSpan={6} className="p-4 text-center text-slate-500">No hay cupones registrados aún.</td></tr>
-                  ) : (
-                    filteredCoupons.map((c) => (
-                      <tr key={c.id} className="border-b border-slate-100 hover:bg-slate-50">
-                        <td className="p-3 font-mono font-extrabold text-slate-900">{c.code}</td>
-                        <td className="p-3">
-                          <div className="font-bold">{c.wifi_leads?.full_name || 'Invitado'}</div>
-                          <div className="text-slate-500">{c.wifi_leads?.phone || '-'}</div>
-                        </td>
-                        <td className="p-3 font-semibold">{c.title || c.discount_label || 'Bono Bienvenida'}</td>
-                        <td className="p-3 text-slate-500">{c.expires_at ? new Date(c.expires_at).toLocaleDateString('es-CO') : 'Sin límite'}</td>
-                        <td className="p-3">
-                          <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${c.status === 'redeemed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
-                            {c.status === 'redeemed' ? 'CANJEADO' : 'PENDIENTE'}
-                          </span>
-                        </td>
-                        <td className="p-3">
-                          {c.status !== 'redeemed' ? (
-                            <button onClick={() => handleRedeemCoupon(c.id)} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
-                              Canjear en Caja
-                            </button>
-                          ) : (
-                            <span className="text-slate-400 text-[11px]">Redimido</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
           </div>
-        )}
+        </header>
 
-        {/* TAB 4: CLIENTES / LEADS */}
-        {activeTab === 'leads' && (
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-extrabold text-base text-slate-900">Base de Datos de Clientes Wi-Fi</h2>
-                <p className="text-xs text-slate-500">Registros capturados desde el portal cautivo</p>
+        <div className="container">
+          <div className="card admin-nav-bar">
+            {[
+              { id: 'overview', label: 'Resumen & Telemetría' },
+              { id: 'portal', label: 'Publicidad & Diseño Portal' },
+              { id: 'coupons', label: `Cupones & Caja (${coupons.length})` },
+              { id: 'leads', label: `Clientes / Leads (${leads.length})` },
+              { id: 'mikrotik', label: `Routers & Scripts MikroTik (${devices.length})` }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`admin-tab ${activeTab === tab.id ? 'active' : ''}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'overview' && (
+            <>
+              <div className="kpi-grid">
+                <div className="card kpi-card">
+                  <div className="kpi-label">Clientes Capturados (Leads)</div>
+                  <div className="kpi-value">{leads.length}</div>
+                  <div className="kpi-sub" style={{ color: '#059669', fontWeight: 700 }}>Consentimiento Ley 1581</div>
+                </div>
+                <div className="card kpi-card">
+                  <div className="kpi-label">Cupones Emitidos</div>
+                  <div className="kpi-value">{coupons.length}</div>
+                  <div className="kpi-sub">{redeemedCount} canjeados en caja</div>
+                </div>
+                <div className="card kpi-card">
+                  <div className="kpi-label">Conversión en Local</div>
+                  <div className="kpi-value" style={{ color: '#2563eb' }}>
+                    {coupons.length > 0 ? Math.round((redeemedCount / coupons.length) * 100) : 0}%
+                  </div>
+                  <div className="kpi-sub">Bonos redimidos vs emitidos</div>
+                </div>
+                <div className="card kpi-card">
+                  <div className="kpi-label">Router Principal</div>
+                  <div className="kpi-value" style={{ color: '#059669', fontSize: '1.25rem', paddingTop: '0.25rem' }}>
+                    {activeDevice ? activeDevice.status?.toUpperCase() : 'SIN ROUTER'}
+                  </div>
+                  <div className="kpi-sub">{activeDevice ? `${activeDevice.name} • ${activeDevice.model}` : 'Sin equipo'}</div>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <input
-                  placeholder="Filtrar por nombre o teléfono..."
-                  value={leadSearch}
-                  onChange={(e) => setLeadSearch(e.target.value)}
-                  className="border border-slate-300 rounded-lg px-3 py-2 text-xs w-56"
-                />
-                <button onClick={exportLeadsCSV} className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-lg text-xs">
-                  Exportar CSV (Excel)
+
+              <div className="grid-2">
+                <div className="card panel-box">
+                  <div className="panel-title">Enlace del Portal Cautivo</div>
+                  <div className="panel-sub">URL configurada para redirección desde el Hotspot MikroTik:</div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <input readOnly value={portalUrl} className="form-input" style={{ fontFamily: 'monospace', background: '#f8fafc' }} />
+                    <button onClick={() => copyText(portalUrl, 'URL del portal')} className="btn-dark">Copiar</button>
+                  </div>
+                </div>
+
+                <div className="card panel-box">
+                  <div className="panel-title">Actividad Reciente de Cupones</div>
+                  {coupons.length === 0 ? (
+                    <div className="panel-sub">Aún no se han emitido cupones en esta sede.</div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                      {coupons.slice(0, 4).map((c) => (
+                        <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.55rem 0.7rem', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '0.76rem' }}>
+                          <div>
+                            <strong style={{ fontFamily: 'monospace' }}>{c.code}</strong>
+                            <span style={{ color: '#64748b', marginLeft: '0.5rem' }}>{c.wifi_leads?.full_name || 'Cliente Wi-Fi'}</span>
+                          </div>
+                          <span className={`badge ${c.status === 'redeemed' ? 'badge-emerald' : 'badge-amber'}`}>
+                            {c.status === 'redeemed' ? 'Canjeado' : 'Activo'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'portal' && (
+            <form onSubmit={handleSaveSite} className="grid-2">
+              <div className="card panel-box">
+                <div className="panel-title">Identidad, Colores y Contacto</div>
+
+                <div className="grid-2">
+                  <div>
+                    <label className="form-label">Nombre de la Sede</label>
+                    <input value={siteForm.name} onChange={(e) => setSiteForm({ ...siteForm, name: e.target.value })} className="form-input" />
+                  </div>
+                  <div>
+                    <label className="form-label">Slug de URL</label>
+                    <input readOnly value={siteForm.slug} className="form-input" style={{ background: '#f8fafc', fontFamily: 'monospace', color: '#64748b' }} />
+                  </div>
+                </div>
+
+                <div className="grid-2">
+                  <div>
+                    <label className="form-label">Color Primario</label>
+                    <input type="color" value={siteForm.primary_color} onChange={(e) => setSiteForm({ ...siteForm, primary_color: e.target.value })} className="form-input" style={{ height: '38px', padding: '0.2rem' }} />
+                  </div>
+                  <div>
+                    <label className="form-label">Color de Acento</label>
+                    <input type="color" value={siteForm.accent_color} onChange={(e) => setSiteForm({ ...siteForm, accent_color: e.target.value })} className="form-input" style={{ height: '38px', padding: '0.2rem' }} />
+                  </div>
+                </div>
+
+                <label className="switch-row">
+                  <span>Mostrar datos de contacto y horarios</span>
+                  <input type="checkbox" checked={siteForm.show_contact} onChange={(e) => setSiteForm({ ...siteForm, show_contact: e.target.checked })} />
+                </label>
+
+                <div className="grid-3">
+                  <div>
+                    <label className="form-label">Dirección</label>
+                    <input value={siteForm.address} onChange={(e) => setSiteForm({ ...siteForm, address: e.target.value })} className="form-input" />
+                  </div>
+                  <div>
+                    <label className="form-label">Teléfono</label>
+                    <input value={siteForm.phone} onChange={(e) => setSiteForm({ ...siteForm, phone: e.target.value })} className="form-input" />
+                  </div>
+                  <div>
+                    <label className="form-label">Horario</label>
+                    <input value={siteForm.schedule} onChange={(e) => setSiteForm({ ...siteForm, schedule: e.target.value })} className="form-input" />
+                  </div>
+                </div>
+
+                <label className="switch-row">
+                  <span>Mostrar botones de Redes Sociales</span>
+                  <input type="checkbox" checked={siteForm.show_socials} onChange={(e) => setSiteForm({ ...siteForm, show_socials: e.target.checked })} />
+                </label>
+
+                <div className="grid-2">
+                  <input placeholder="URL Instagram" value={siteForm.instagram_url} onChange={(e) => setSiteForm({ ...siteForm, instagram_url: e.target.value })} className="form-input" />
+                  <input placeholder="URL Facebook" value={siteForm.facebook_url} onChange={(e) => setSiteForm({ ...siteForm, facebook_url: e.target.value })} className="form-input" />
+                  <input placeholder="URL TikTok" value={siteForm.tiktok_url} onChange={(e) => setSiteForm({ ...siteForm, tiktok_url: e.target.value })} className="form-input" />
+                  <input placeholder="URL WhatsApp (https://wa.me/...)" value={siteForm.whatsapp_url} onChange={(e) => setSiteForm({ ...siteForm, whatsapp_url: e.target.value })} className="form-input" />
+                </div>
+              </div>
+
+              <div className="card panel-box">
+                <div className="panel-title">Banner Promocional, Cupón y Ley 1581</div>
+
+                <label className="switch-row">
+                  <span>Mostrar Banner Promocional</span>
+                  <input type="checkbox" checked={siteForm.show_banner} onChange={(e) => setSiteForm({ ...siteForm, show_banner: e.target.checked })} />
+                </label>
+
+                <div>
+                  <label className="form-label">Título del Banner</label>
+                  <input value={siteForm.banner_title} onChange={(e) => setSiteForm({ ...siteForm, banner_title: e.target.value })} className="form-input" />
+                </div>
+
+                <div>
+                  <label className="form-label">Subtítulo del Banner</label>
+                  <input value={siteForm.banner_subtitle} onChange={(e) => setSiteForm({ ...siteForm, banner_subtitle: e.target.value })} className="form-input" />
+                </div>
+
+                <label className="switch-row">
+                  <span>Mostrar Botón de Acción (CTA)</span>
+                  <input type="checkbox" checked={siteForm.show_cta} onChange={(e) => setSiteForm({ ...siteForm, show_cta: e.target.checked })} />
+                </label>
+
+                <div className="grid-2">
+                  <input placeholder="Texto CTA" value={siteForm.cta_text} onChange={(e) => setSiteForm({ ...siteForm, cta_text: e.target.value })} className="form-input" />
+                  <input placeholder="Enlace CTA (https://...)" value={siteForm.cta_url} onChange={(e) => setSiteForm({ ...siteForm, cta_url: e.target.value })} className="form-input" />
+                </div>
+
+                <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <label className="switch-row">
+                    <span>Activar Cupón Automático al Conectarse</span>
+                    <input type="checkbox" checked={siteForm.coupon_enabled} onChange={(e) => setSiteForm({ ...siteForm, coupon_enabled: e.target.checked })} />
+                  </label>
+                  <div className="grid-3">
+                    <input placeholder="Título cupón" value={siteForm.coupon_title} onChange={(e) => setSiteForm({ ...siteForm, coupon_title: e.target.value })} className="form-input" />
+                    <input placeholder="Valor (10% DCTO)" value={siteForm.coupon_value} onChange={(e) => setSiteForm({ ...siteForm, coupon_value: e.target.value })} className="form-input" />
+                    <input type="number" placeholder="Días validez" value={siteForm.coupon_days} onChange={(e) => setSiteForm({ ...siteForm, coupon_days: e.target.value })} className="form-input" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="form-label">Cláusula Legal (Ley 1581 de 2012)</label>
+                  <textarea rows={2} value={siteForm.legal_clauses} onChange={(e) => setSiteForm({ ...siteForm, legal_clauses: e.target.value })} className="form-textarea" />
+                </div>
+
+                <button type="submit" disabled={saving} className="btn-primary">
+                  {saving ? 'Guardando cambios...' : 'Guardar Cambios'}
                 </button>
               </div>
-            </div>
+            </form>
+          )}
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                    <th className="p-3">Nombre</th>
-                    <th className="p-3">WhatsApp</th>
-                    <th className="p-3">Correo</th>
-                    <th className="p-3">MAC Dispositivo</th>
-                    <th className="p-3">Ley 1581</th>
-                    <th className="p-3">Fecha</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredLeads.length === 0 ? (
-                    <tr><td colSpan={6} className="p-4 text-center text-slate-500">Aún no hay clientes registrados.</td></tr>
-                  ) : (
-                    filteredLeads.map((l) => (
-                      <tr key={l.id} className="border-b border-slate-100 hover:bg-slate-50">
-                        <td className="p-3 font-bold text-slate-900">{l.full_name}</td>
-                        <td className="p-3 font-mono">{l.phone}</td>
-                        <td className="p-3 text-slate-600">{l.email || '-'}</td>
-                        <td className="p-3 font-mono text-slate-500">{l.mac_address || '-'}</td>
-                        <td className="p-3">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">Aceptado</span>
-                        </td>
-                        <td className="p-3 text-slate-500">{new Date(l.created_at).toLocaleString('es-CO')}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+          {activeTab === 'coupons' && (
+            <div className="card panel-box">
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+                <div>
+                  <div className="panel-title">Cupones Emitidos y Canje en Caja</div>
+                  <div className="panel-sub">Verifica y redime los bonos entregados desde el portal cautivo</div>
+                </div>
+                <input
+                  placeholder="Buscar código, cliente o celular..."
+                  value={couponSearch}
+                  onChange={(e) => setCouponSearch(e.target.value)}
+                  className="form-input"
+                  style={{ maxWidth: '260px' }}
+                />
+              </div>
 
-        {/* TAB 5: ROUTERS & SCRIPTS MIKROTIK */}
-        {activeTab === 'mikrotik' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Lista de Routers */}
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                <h2 className="font-extrabold text-base text-slate-900">Dispositivos MikroTik Vinculados</h2>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Cliente / WhatsApp</th>
+                      <th>Beneficio</th>
+                      <th>Vencimiento</th>
+                      <th>Estado</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredCoupons.length === 0 ? (
+                      <tr><td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>No hay cupones registrados en esta sede.</td></tr>
+                    ) : (
+                      filteredCoupons.map((c) => (
+                        <tr key={c.id}>
+                          <td style={{ fontFamily: 'monospace', fontWeight: 800 }}>{c.code}</td>
+                          <td>
+                            <div style={{ fontWeight: 700 }}>{c.wifi_leads?.full_name || 'Invitado'}</div>
+                            <div style={{ fontSize: '0.72rem', color: '#64748b' }}>{c.wifi_leads?.phone || '-'}</div>
+                          </td>
+                          <td>{c.title || c.discount_label || 'Bono Bienvenida'}</td>
+                          <td style={{ color: '#64748b' }}>{c.expires_at ? new Date(c.expires_at).toLocaleDateString('es-CO') : '-'}</td>
+                          <td>
+                            <span className={`badge ${c.status === 'redeemed' ? 'badge-emerald' : 'badge-amber'}`}>
+                              {c.status === 'redeemed' ? 'CANJEADO' : 'PENDIENTE'}
+                            </span>
+                          </td>
+                          <td>
+                            {c.status !== 'redeemed' ? (
+                              <button onClick={() => handleRedeemCoupon(c.id)} className="btn-emerald">Canjear en Caja</button>
+                            ) : (
+                              <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Canjeado</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'leads' && (
+            <div className="card panel-box">
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+                <div>
+                  <div className="panel-title">Clientes / Leads Capturados</div>
+                  <div className="panel-sub">Base de contactos registrados al conectarse al Wi-Fi</div>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <input
+                    placeholder="Buscar nombre, teléfono o correo..."
+                    value={leadSearch}
+                    onChange={(e) => setLeadSearch(e.target.value)}
+                    className="form-input"
+                    style={{ width: '230px' }}
+                  />
+                  <button onClick={exportLeadsCSV} className="btn-dark">Exportar CSV</button>
+                </div>
+              </div>
+
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>WhatsApp</th>
+                      <th>Correo</th>
+                      <th>MAC</th>
+                      <th>Ley 1581</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredLeads.length === 0 ? (
+                      <tr><td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>Aún no hay leads registrados.</td></tr>
+                    ) : (
+                      filteredLeads.map((l) => (
+                        <tr key={l.id}>
+                          <td style={{ fontWeight: 700 }}>{l.full_name}</td>
+                          <td style={{ fontFamily: 'monospace' }}>{l.phone}</td>
+                          <td>{l.email || '-'}</td>
+                          <td style={{ fontFamily: 'monospace', color: '#64748b' }}>{l.mac_address || '-'}</td>
+                          <td><span className="badge badge-emerald">Autorizado</span></td>
+                          <td style={{ color: '#64748b' }}>{new Date(l.created_at).toLocaleString('es-CO')}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'mikrotik' && (
+            <div className="grid-2">
+              <div className="card panel-box">
+                <div className="panel-title">Dispositivos / Routers ({devices.length})</div>
+
                 {devices.map((d) => (
-                  <div key={d.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-slate-900">{d.name} • {d.model}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">{d.status}</span>
+                  <div key={d.id} className="device-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <strong style={{ color: '#0f172a' }}>{d.name} • {d.model}</strong>
+                      <span className="badge badge-emerald">{d.status}</span>
                     </div>
-                    <p className="text-slate-600">Serial: <span className="font-mono">{d.serial_number}</span></p>
-                    <p className="text-slate-600">Hotspot User: <span className="font-mono font-bold">{d.hotspot_user}</span> / Pass: <span className="font-mono font-bold">{d.hotspot_pass}</span></p>
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="font-mono text-[11px] text-slate-500 truncate max-w-[260px]">API Secret: {d.api_secret}</span>
-                      <button onClick={() => copyText(d.api_secret, 'API Secret')} className="bg-slate-900 text-white px-2.5 py-1 rounded text-[11px] font-bold">
+                    <div style={{ color: '#475569' }}>Serial: <span style={{ fontFamily: 'monospace' }}>{d.serial_number}</span></div>
+                    <div style={{ color: '#475569' }}>
+                      Hotspot User: <strong style={{ fontFamily: 'monospace' }}>{d.hotspot_user}</strong> / Pass: <strong style={{ fontFamily: 'monospace' }}>{d.hotspot_pass}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', paddingTop: '0.2rem' }}>
+                      <span style={{ fontFamily: 'monospace', fontSize: '0.7rem', color: '#64748b', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        API Secret: {d.api_secret}
+                      </span>
+                      <button onClick={() => copyText(d.api_secret, 'API Secret')} className="btn-dark" style={{ padding: '0.3rem 0.6rem', fontSize: '0.7rem' }}>
                         Copiar Secret
                       </button>
                     </div>
                   </div>
                 ))}
 
-                <form onSubmit={handleAddDevice} className="border-t border-slate-200 pt-4 space-y-3">
-                  <h3 className="font-extrabold text-xs text-slate-800 uppercase">Agregar Nuevo Router MikroTik</h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    <input required placeholder="Nombre (Ej: MK-SEDE-2)" value={newDevice.name} onChange={(e) => setNewDevice({ ...newDevice, name: e.target.value })} className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
-                    <input placeholder="Modelo (hAP ac2)" value={newDevice.model} onChange={(e) => setNewDevice({ ...newDevice, model: e.target.value })} className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
-                    <input placeholder="Serial" value={newDevice.serial_number} onChange={(e) => setNewDevice({ ...newDevice, serial_number: e.target.value })} className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
-                    <input placeholder="Usuario Hotspot" value={newDevice.hotspot_user} onChange={(e) => setNewDevice({ ...newDevice, hotspot_user: e.target.value })} className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+                <form onSubmit={handleAddDevice} style={{ borderTop: '1px solid #e2e8f0', paddingTop: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 800, textTransform: 'uppercase', color: '#334155' }}>
+                    Registrar Nuevo Router MikroTik
                   </div>
-                  <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs">
-                    Registrar Dispositivo
-                  </button>
+                  <div className="grid-2">
+                    <input required placeholder="Nombre (Ej: MK-SEDE-2)" value={newDevice.name} onChange={(e) => setNewDevice({ ...newDevice, name: e.target.value })} className="form-input" />
+                    <input placeholder="Modelo" value={newDevice.model} onChange={(e) => setNewDevice({ ...newDevice, model: e.target.value })} className="form-input" />
+                    <input placeholder="Serial" value={newDevice.serial_number} onChange={(e) => setNewDevice({ ...newDevice, serial_number: e.target.value })} className="form-input" />
+                    <input placeholder="Usuario Hotspot" value={newDevice.hotspot_user} onChange={(e) => setNewDevice({ ...newDevice, hotspot_user: e.target.value })} className="form-input" />
+                  </div>
+                  <button type="submit" className="btn-primary">Agregar Router</button>
                 </form>
               </div>
 
-              {/* Guía de Scripts RouterOS */}
-              <div className="bg-slate-900 text-slate-200 p-5 rounded-xl shadow-sm space-y-4 font-mono text-xs">
-                <h2 className="font-sans font-extrabold text-base text-white">Comandos Listos para MikroTik RouterOS</h2>
+              <div className="console-box">
+                <div style={{ fontFamily: 'sans-serif', fontWeight: 800, fontSize: '0.95rem', color: '#fff' }}>
+                  Guía de Integración RouterOS (MikroTik)
+                </div>
 
                 <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-emerald-400 font-bold">1. Walled Garden (Terminal MikroTik)</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                    <span style={{ color: '#34d399', fontWeight: 700 }}>1. Walled Garden</span>
                     <button
                       onClick={() =>
                         copyText(
                           `/ip hotspot walled-garden\nadd dst-host=tecservices-wifi-cloud.vercel.app action=allow\nadd dst-host=*.vercel.app action=allow\nadd dst-host=*.supabase.co action=allow`,
-                          'Comando Walled Garden'
+                          'Walled Garden'
                         )
                       }
-                      className="bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded text-[11px]"
+                      className="btn-dark"
+                      style={{ padding: '0.25rem 0.55rem', fontSize: '0.68rem' }}
                     >
                       Copiar
                     </button>
                   </div>
-                  <pre className="bg-slate-950 p-3 rounded-lg overflow-x-auto text-[11px] text-slate-300">
+                  <pre className="console-pre">
 {`/ip hotspot walled-garden
 add dst-host=tecservices-wifi-cloud.vercel.app action=allow
 add dst-host=*.vercel.app action=allow
@@ -794,41 +987,43 @@ add dst-host=*.supabase.co action=allow`}
                 </div>
 
                 <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-blue-400 font-bold">2. Archivo hotspot/login.html</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                    <span style={{ color: '#60a5fa', fontWeight: 700 }}>2. Redirección login.html</span>
                     <button
                       onClick={() =>
                         copyText(
-                          `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=${portalUrl}?mac=$(mac)&ip=$(ip)&link_login=$(link-login-only)&link_orig=$(link-orig)"></head><body><script>window.location.href="${portalUrl}?mac=$(mac)&ip=$(ip)&link_login=$(link-login-only)&link_orig=$(link-orig)";</script></body></html>`,
-                          'HTML login.html'
+                          `<meta http-equiv="refresh" content="0; url=${portalUrl}?mac=$(mac)&ip=$(ip)&link_login=$(link-login-only)&link_orig=$(link-orig)">`,
+                          'Redirección login.html'
                         )
                       }
-                      className="bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded text-[11px]"
+                      className="btn-dark"
+                      style={{ padding: '0.25rem 0.55rem', fontSize: '0.68rem' }}
                     >
                       Copiar
                     </button>
                   </div>
-                  <pre className="bg-slate-950 p-3 rounded-lg overflow-x-auto text-[11px] text-slate-300">
+                  <pre className="console-pre">
 {`<meta http-equiv="refresh" content="0; url=${portalUrl}?mac=$(mac)&ip=$(ip)&link_login=$(link-login-only)&link_orig=$(link-orig)">`}
                   </pre>
                 </div>
 
                 <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-amber-400 font-bold">3. Script Telemetría (Scheduler 5 min)</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                    <span style={{ color: '#fbbf24', fontWeight: 700 }}>3. Script Telemetría (Scheduler 5 min)</span>
                     <button
                       onClick={() =>
                         copyText(
                           `:local apiSecret "${activeDevice?.api_secret || 'TU_API_SECRET'}"\n:local url "https://tecservices-wifi-cloud.vercel.app/api/mikrotik/stats"\n:local activeUsers [/ip hotspot active print count-only]\n:local cpuLoad [/system resource get cpu-load]\n:local uptime [/system resource get uptime]\n:local payload "{\\"active_users\\":$activeUsers,\\"cpu_load\\":$cpuLoad,\\"uptime\\":\\"$uptime\\"}"\n/tool fetch url=$url http-method=post http-header-field="Content-Type:application/json,x-api-secret:$apiSecret" http-data=$payload keep-result=no`,
-                          'Script de telemetría'
+                          'Script telemetría'
                         )
                       }
-                      className="bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded text-[11px]"
+                      className="btn-dark"
+                      style={{ padding: '0.25rem 0.55rem', fontSize: '0.68rem' }}
                     >
                       Copiar
                     </button>
                   </div>
-                  <pre className="bg-slate-950 p-3 rounded-lg overflow-x-auto text-[11px] text-slate-300">
+                  <pre className="console-pre">
 {`:local apiSecret "${activeDevice?.api_secret || 'TU_API_SECRET'}"
 :local url "https://tecservices-wifi-cloud.vercel.app/api/mikrotik/stats"
 :local activeUsers [/ip hotspot active print count-only]
@@ -840,9 +1035,9 @@ add dst-host=*.supabase.co action=allow`}
                 </div>
               </div>
             </div>
-          </div>
-        )}
-      </main>
-    </div>
+          )}
+        </div>
+      </div>
+    </>
   );
 }
