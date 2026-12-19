@@ -1,54 +1,49 @@
-﻿import { NextResponse } from 'next/server';
-import { getSupabaseAdmin } from '@/lib/supabase';
+import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 
-export async function POST(request) {
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
+
+export async function POST(req) {
   try {
-    const apiSecret = request.headers.get('x-api-secret');
+    const apiSecret = req.headers.get('x-api-secret');
     if (!apiSecret) {
-      return NextResponse.json({ error: 'Falta x-api-secret' }, { status: 401 });
+      return NextResponse.json({ error: 'Missing x-api-secret' }, { status: 401 });
     }
 
-    const db = getSupabaseAdmin();
+    const body = await req.json();
 
-    const { data: device, error } = await db
+    const { data: device, error: findErr } = await supabase
       .from('devices')
       .select('id, site_id')
       .eq('api_secret', apiSecret)
       .single();
 
-    if (error || !device) {
-      return NextResponse.json({ error: 'Dispositivo no autorizado' }, { status: 403 });
+    if (findErr || !device) {
+      return NextResponse.json({ error: 'Invalid API secret' }, { status: 403 });
     }
 
-    const body = await request.json();
-    const { mac, ip, bytes_in, bytes_out, uptime_seconds, active_clients, router_uptime } = body;
-
-    await db
+    const { error: updErr } = await supabase
       .from('devices')
       .update({
+        active_users: Number(body.active_users ?? 0),
+        cpu_load: Number(body.cpu_load ?? 0),
+        uptime: String(body.uptime ?? '-'),
+        free_memory_mb: Number(body.free_memory_mb ?? 0),
+        router_os_version: body.ros_version ? String(body.ros_version) : undefined,
         status: 'online',
-        last_heartbeat: new Date().toISOString(),
-        active_clients: active_clients ?? 0,
-        uptime: router_uptime || 'Activo',
+        last_seen: new Date().toISOString()
       })
       .eq('id', device.id);
 
-    if (mac && (bytes_in || bytes_out)) {
-      await db.from('wifi_sessions').insert({
-        site_id: device.site_id,
-        device_id: device.id,
-        mac_address: mac,
-        ip_address: ip || null,
-        bytes_in: Number(bytes_in) || 0,
-        bytes_out: Number(bytes_out) || 0,
-        session_seconds: Number(uptime_seconds) || 0,
-        disconnected_at: new Date().toISOString(),
-      });
+    if (updErr) {
+      return NextResponse.json({ error: updErr.message }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, updated_at: new Date().toISOString() });
   } catch (err) {
-    console.error('Error en /api/mikrotik/stats:', err);
-    return NextResponse.json({ error: 'Error procesando telemetría' }, { status: 500 });
+    return NextResponse.json({ error: err.message }, { status: 400 });
   }
 }
