@@ -53,7 +53,6 @@ export default function TecservicesWifiCloudAdmin() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
-  // Datos multi-tenant
   const [orgs, setOrgs] = useState([]);
   const [sites, setSites] = useState([]);
   const [appUsers, setAppUsers] = useState([]);
@@ -71,7 +70,6 @@ export default function TecservicesWifiCloudAdmin() {
   const [couponSearch, setCouponSearch] = useState('');
   const [leadSearch, setLeadSearch] = useState('');
 
-  // Formulario sede / paleta
   const [siteForm, setSiteForm] = useState({
     name: '',
     slug: '',
@@ -100,19 +98,23 @@ export default function TecservicesWifiCloudAdmin() {
     stamps_enabled: true,
     stamps_target: 5,
     stamps_reward: 'Beneficio Cliente Frecuente',
-    legal_clauses: ''
+    legal_clauses: '',
+    bandwidth_up: '2M',
+    bandwidth_down: '5M',
+    session_timeout: '2h',
+    keepalive_timeout: '1h',
+    shared_users: 50,
+    cookie_lifetime: '3d'
   });
 
-  // Formulario nuevo router
   const [newDevice, setNewDevice] = useState({
     name: '',
-    model: 'RouterBOARD hAP ac2',
+    model: 'RouterBOARD 2011iL',
     serial_number: '',
     hotspot_user: 'invitado_wifi',
     hotspot_pass: 'Tec2026*'
   });
 
-  // Formularios multi-tenant (nueva empresa / sede / usuario)
   const [newOrgForm, setNewOrgForm] = useState({
     orgName: '',
     siteName: '',
@@ -194,7 +196,6 @@ export default function TecservicesWifiCloudAdmin() {
     }
   };
 
-  // Filtrar sedes por empresa seleccionada
   const visibleSites = useMemo(() => {
     if (!selectedOrgId) return sites;
     const filtered = sites.filter((s) => s.org_id === selectedOrgId);
@@ -242,7 +243,13 @@ export default function TecservicesWifiCloudAdmin() {
           stamps_enabled: current.stamps_enabled ?? true,
           stamps_target: current.stamps_target || 5,
           stamps_reward: current.stamps_reward || 'Premio por Fidelidad',
-          legal_clauses: inc.extra_legal_clauses || 'Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.'
+          legal_clauses: inc.extra_legal_clauses || 'Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.',
+          bandwidth_up: current.bandwidth_up || '2M',
+          bandwidth_down: current.bandwidth_down || '5M',
+          session_timeout: current.session_timeout || '2h',
+          keepalive_timeout: current.keepalive_timeout || '1h',
+          shared_users: current.shared_users || 50,
+          cookie_lifetime: current.cookie_lifetime || '3d'
         });
       }
       loadSiteResources(selectedSiteId);
@@ -260,7 +267,6 @@ export default function TecservicesWifiCloudAdmin() {
     if (cpnRes.data) setCoupons(cpnRes.data);
   };
 
-  // Permisos efectivos del usuario activo
   const userPermissions = currentUserProfile?.permissions || ROLE_PRESETS.super_admin.perms;
   const availableTabs = useMemo(
     () => ALL_MODULES.filter((m) => userPermissions[m.key]),
@@ -321,6 +327,12 @@ export default function TecservicesWifiCloudAdmin() {
         whatsapp: { enabled: Boolean(siteForm.whatsapp_url), url: siteForm.whatsapp_url }
       },
       show_contact: siteForm.show_contact,
+      bandwidth_up: siteForm.bandwidth_up || '2M',
+      bandwidth_down: siteForm.bandwidth_down || '5M',
+      session_timeout: siteForm.session_timeout || '2h',
+      keepalive_timeout: siteForm.keepalive_timeout || '1h',
+      shared_users: Number(siteForm.shared_users) || 50,
+      cookie_lifetime: siteForm.cookie_lifetime || '3d',
       stamps_enabled: siteForm.stamps_enabled,
       stamps_target: Number(siteForm.stamps_target) || 5,
       stamps_reward: siteForm.stamps_reward,
@@ -341,7 +353,7 @@ export default function TecservicesWifiCloudAdmin() {
     if (error) {
       notify('Error al guardar: ' + error.message);
     } else {
-      notify('Diseño, paleta y configuración guardados en tiempo real');
+      notify('Diseño, cuotas y configuración guardados en tiempo real');
       loadMasterData();
     }
   };
@@ -381,7 +393,7 @@ export default function TecservicesWifiCloudAdmin() {
       notify('Error al agregar router: ' + error.message);
     } else {
       notify('Router MikroTik registrado');
-      setNewDevice({ name: '', model: 'RouterBOARD hAP ac2', serial_number: '', hotspot_user: 'invitado_wifi', hotspot_pass: 'Tec2026*' });
+      setNewDevice({ name: '', model: 'RouterBOARD 2011iL', serial_number: '', hotspot_user: 'invitado_wifi', hotspot_pass: 'Tec2026*' });
       loadSiteResources(selectedSiteId);
     }
   };
@@ -559,7 +571,6 @@ export default function TecservicesWifiCloudAdmin() {
     ? `${window.location.origin}/p/${siteForm.slug || 'la-victoria'}`
     : `https://tecservices-wifi-cloud.vercel.app/p/${siteForm.slug || 'la-victoria'}`;
 
-  // Barras de actividad de los últimos 7 días basadas en leads reales
   const weeklyChart = useMemo(() => {
     const days = [];
     for (let i = 6; i >= 0; i--) {
@@ -752,7 +763,6 @@ export default function TecservicesWifiCloudAdmin() {
       <div className="saas-wrap">
         {toast && <div className="toast-msg">{toast}</div>}
 
-        {/* Barra Superior Multi-Tenant */}
         <header className="topbar">
           <div className="topbar-inner">
             <div className="brand-box">
@@ -806,7 +816,6 @@ export default function TecservicesWifiCloudAdmin() {
         </header>
 
         <div className="container">
-          {/* Navegación Horizontal de Módulos según Permisos */}
           <nav className="nav-bar">
             {availableTabs.map((tab) => (
               <button
@@ -822,7 +831,6 @@ export default function TecservicesWifiCloudAdmin() {
             ))}
           </nav>
 
-          {/* MÓDULO 1: DASHBOARD MÉTRICAS */}
           {activeTab === 'dashboard' && (
             <>
               <div className="kpi-grid">
@@ -902,7 +910,6 @@ export default function TecservicesWifiCloudAdmin() {
             </>
           )}
 
-          {/* MÓDULO 2: VISTA PREVIA EN VIVO DEL PORTAL */}
           {activeTab === 'simulator' && (
             <div className="grid-2">
               <div className="card panel">
@@ -979,7 +986,6 @@ export default function TecservicesWifiCloudAdmin() {
             </div>
           )}
 
-          {/* MÓDULO 3: DISEÑO, PALETAS DE COLOR Y CAMPAÑAS */}
           {activeTab === 'design' && (
             <form onSubmit={handleSaveSite} className="grid-2">
               <div className="card panel">
@@ -1102,6 +1108,53 @@ export default function TecservicesWifiCloudAdmin() {
                   <textarea rows={2} value={siteForm.legal_clauses} onChange={(e) => setSiteForm({ ...siteForm, legal_clauses: e.target.value })} className="form-textarea" />
                 </div>
 
+                <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <div className="panel-title">Control de Conexión y Ancho de Banda (MikroTik)</div>
+                  <div className="grid-3">
+                    <div>
+                      <label className="form-label">Subida (ej: 2M)</label>
+                      <input value={siteForm.bandwidth_up} onChange={(e) => setSiteForm({ ...siteForm, bandwidth_up: e.target.value })} className="form-input" placeholder="2M" />
+                    </div>
+                    <div>
+                      <label className="form-label">Bajada (ej: 5M)</label>
+                      <input value={siteForm.bandwidth_down} onChange={(e) => setSiteForm({ ...siteForm, bandwidth_down: e.target.value })} className="form-input" placeholder="5M" />
+                    </div>
+                    <div>
+                      <label className="form-label">Usuarios Simultáneos</label>
+                      <input type="number" min={1} max={500} value={siteForm.shared_users} onChange={(e) => setSiteForm({ ...siteForm, shared_users: e.target.value })} className="form-input" />
+                    </div>
+                  </div>
+                  <div className="grid-3">
+                    <div>
+                      <label className="form-label">Tiempo Sesión</label>
+                      <select value={siteForm.session_timeout} onChange={(e) => setSiteForm({ ...siteForm, session_timeout: e.target.value })} className="form-select">
+                        <option value="30m">30 minutos</option>
+                        <option value="1h">1 hora</option>
+                        <option value="2h">2 horas</option>
+                        <option value="4h">4 horas</option>
+                        <option value="none">Ilimitado</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="form-label">Keepalive Timeout</label>
+                      <select value={siteForm.keepalive_timeout} onChange={(e) => setSiteForm({ ...siteForm, keepalive_timeout: e.target.value })} className="form-select">
+                        <option value="5m">5 minutos</option>
+                        <option value="30m">30 minutos</option>
+                        <option value="1h">1 hora</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="form-label">Recordar Sesión (Cookie)</label>
+                      <select value={siteForm.cookie_lifetime} onChange={(e) => setSiteForm({ ...siteForm, cookie_lifetime: e.target.value })} className="form-select">
+                        <option value="1d">1 día</option>
+                        <option value="3d">3 días</option>
+                        <option value="7d">7 días</option>
+                        <option value="30d">30 días</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
                 <button type="submit" disabled={saving} className="btn-accent">
                   {saving ? 'Guardando...' : 'Guardar Diseño y Configuración'}
                 </button>
@@ -1109,7 +1162,6 @@ export default function TecservicesWifiCloudAdmin() {
             </form>
           )}
 
-          {/* MÓDULO 4: CUPONES & CAJA */}
           {activeTab === 'coupons' && (
             <div className="card panel">
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
@@ -1166,7 +1218,6 @@ export default function TecservicesWifiCloudAdmin() {
             </div>
           )}
 
-          {/* MÓDULO 5: CLIENTES / LEADS */}
           {activeTab === 'leads' && (
             <div className="card panel">
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
@@ -1213,23 +1264,47 @@ export default function TecservicesWifiCloudAdmin() {
             </div>
           )}
 
-          {/* MÓDULO 6: ROUTERS & SCRIPTS MIKROTIK */}
           {activeTab === 'mikrotik' && (
             <div className="grid-2">
               <div className="card panel">
                 <div className="panel-title">Dispositivos / Routers MikroTik ({devices.length})</div>
 
                 {devices.map((d) => (
-                  <div key={d.id} style={{ padding: '0.85rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', fontSize: '0.76rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <div key={d.id} style={{ padding: '0.85rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', fontSize: '0.76rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <strong>{d.name} • {d.model}</strong>
                       <span className="badge badge-emerald">{d.status}</span>
                     </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.25rem', color: '#334155' }}>
+                      <div>Usuarios activos: <strong>{d.active_users ?? 0}</strong></div>
+                      <div>CPU: <strong>{d.cpu_load ?? 0}%</strong></div>
+                      <div>RAM libre: <strong>{d.free_memory_mb ?? 0} MB</strong></div>
+                      <div>Uptime: <strong>{d.uptime || '-'}</strong></div>
+                      <div>RouterOS: <strong>{d.router_os_version || '-'}</strong></div>
+                      <div>Último reporte: <strong>{d.last_seen ? new Date(d.last_seen).toLocaleTimeString('es-CO') : '-'}</strong></div>
+                    </div>
                     <div>Serial: <code>{d.serial_number}</code></div>
                     <div>Hotspot: <code>{d.hotspot_user}</code> / <code>{d.hotspot_pass}</code></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.25rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.25rem', gap: '0.4rem', flexWrap: 'wrap' }}>
                       <code style={{ fontSize: '0.7rem', color: '#64748b' }}>Secret: {d.api_secret}</code>
-                      <button onClick={() => copyText(d.api_secret, 'API Secret')} className="btn-dark" style={{ padding: '0.28rem 0.6rem', fontSize: '0.7rem' }}>Copiar</button>
+                      <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const rateLimit = `${siteForm.bandwidth_up || '2M'}/${siteForm.bandwidth_down || '5M'}`;
+                            const st = siteForm.session_timeout === 'none' ? '0s' : (siteForm.session_timeout || '2h');
+                            const script = `/ip hotspot user profile set [ find name="default" ] rate-limit="${rateLimit}" session-timeout=${st} keepalive-timeout=${siteForm.keepalive_timeout || '1h'} shared-users=${siteForm.shared_users || 50} add-mac-cookie=yes mac-cookie-timeout=${siteForm.cookie_lifetime || '3d'}\n/ip hotspot profile set [ find name="hsprof1" ] http-cookie-lifetime=${siteForm.cookie_lifetime || '3d'}`;
+                            copyText(script, 'Script de Cuotas');
+                          }}
+                          className="btn-accent"
+                          style={{ padding: '0.28rem 0.6rem', fontSize: '0.7rem' }}
+                        >
+                          Copiar Cuotas
+                        </button>
+                        <button type="button" onClick={() => copyText(d.api_secret, 'API Secret')} className="btn-dark" style={{ padding: '0.28rem 0.6rem', fontSize: '0.7rem' }}>
+                          Copiar Secret
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -1237,7 +1312,7 @@ export default function TecservicesWifiCloudAdmin() {
                 <form onSubmit={handleAddDevice} style={{ borderTop: '1px solid #e2e8f0', paddingTop: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                   <div style={{ fontSize: '0.74rem', fontWeight: 800, textTransform: 'uppercase' }}>Agregar Nuevo Router</div>
                   <div className="grid-2">
-                    <input required placeholder="Nombre (MK-SEDE-2)" value={newDevice.name} onChange={(e) => setNewDevice({ ...newDevice, name: e.target.value })} className="form-input" />
+                    <input required placeholder="Nombre (MK-VICTORIA-02)" value={newDevice.name} onChange={(e) => setNewDevice({ ...newDevice, name: e.target.value })} className="form-input" />
                     <input placeholder="Modelo" value={newDevice.model} onChange={(e) => setNewDevice({ ...newDevice, model: e.target.value })} className="form-input" />
                     <input placeholder="Serial" value={newDevice.serial_number} onChange={(e) => setNewDevice({ ...newDevice, serial_number: e.target.value })} className="form-input" />
                     <input placeholder="Usuario Hotspot" value={newDevice.hotspot_user} onChange={(e) => setNewDevice({ ...newDevice, hotspot_user: e.target.value })} className="form-input" />
@@ -1271,25 +1346,25 @@ add dst-host=*.supabase.co action=allow`}</pre>
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
                     <span style={{ color: '#fbbf24', fontWeight: 700 }}>3. Telemetría Scheduler (5 min)</span>
-                    <button onClick={() => copyText(`:local apiSecret "${activeDevice?.api_secret || 'TU_API_SECRET'}"\n:local url "https://tecservices-wifi-cloud.vercel.app/api/mikrotik/stats"\n:local activeUsers [/ip hotspot active print count-only]\n:local cpuLoad [/system resource get cpu-load]\n:local uptime [/system resource get uptime]\n:local payload "{\\"active_users\\":$activeUsers,\\"cpu_load\\":$cpuLoad,\\"uptime\\":\\"$uptime\\"}"\n/tool fetch url=$url http-method=post http-header-field="Content-Type:application/json,x-api-secret:$apiSecret" http-data=$payload keep-result=no`, 'Telemetría')} className="btn-dark" style={{ padding: '0.2rem 0.5rem', fontSize: '0.68rem' }}>Copiar</button>
+                    <button onClick={() => copyText(`:local apiSecret "${activeDevice?.api_secret || '6bbfcf78117a0218421178c44e66aaf6'}"\n:local url "https://tecservices-wifi-cloud.vercel.app/api/mikrotik/stats"\n:local activeUsers [/ip hotspot active print count-only]\n:local cpuLoad [/system resource get cpu-load]\n:local uptime [/system resource get uptime]\n:local freeMem ([/system resource get free-memory] / 1048576)\n:local rosVer [/system resource get version]\n:local payload ("{\\"active_users\\":" . $activeUsers . ",\\"cpu_load\\":" . $cpuLoad . ",\\"uptime\\":\\"" . $uptime . "\\",\\"free_memory_mb\\":" . $freeMem . ",\\"ros_version\\":\\"" . $rosVer . "\\"}")\n/tool fetch url=$url http-method=post http-header-field="Content-Type:application/json,x-api-secret:$apiSecret" http-data=$payload keep-result=no`, 'Telemetría')} className="btn-dark" style={{ padding: '0.2rem 0.5rem', fontSize: '0.68rem' }}>Copiar</button>
                   </div>
-                  <pre className="console-pre">{`:local apiSecret "${activeDevice?.api_secret || 'TU_API_SECRET'}"
+                  <pre className="console-pre">{`:local apiSecret "${activeDevice?.api_secret || '6bbfcf78117a0218421178c44e66aaf6'}"
 :local url "https://tecservices-wifi-cloud.vercel.app/api/mikrotik/stats"
 :local activeUsers [/ip hotspot active print count-only]
 :local cpuLoad [/system resource get cpu-load]
 :local uptime [/system resource get uptime]
-:local payload "{\\"active_users\\":$activeUsers,\\"cpu_load\\":$cpuLoad,\\"uptime\\":\\"$uptime\\"}"
+:local freeMem ([/system resource get free-memory] / 1048576)
+:local rosVer [/system resource get version]
+:local payload ("{\\"active_users\\":" . $activeUsers . ",\\"cpu_load\\":" . $cpuLoad . ",\\"uptime\\":\\"" . $uptime . "\\",\\"free_memory_mb\\":" . $freeMem . ",\\"ros_version\\":\\"" . $rosVer . "\\"}")
 /tool fetch url=$url http-method=post http-header-field="Content-Type:application/json,x-api-secret:$apiSecret" http-data=$payload keep-result=no`}</pre>
                 </div>
               </div>
             </div>
           )}
 
-          {/* MÓDULO 7: EMPRESAS, USUARIOS, ROLES Y PERMISOS */}
           {activeTab === 'admin_users' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
               <div className="grid-2">
-                {/* Crear Nueva Empresa + Sede */}
                 <form onSubmit={handleCreateOrgAndSite} className="card panel">
                   <div className="panel-title">Crear Nueva Empresa / Cliente y Sede</div>
                   <div className="panel-sub">Crea un nuevo negocio cliente con su propia paleta de colores y URL pública</div>
@@ -1338,7 +1413,6 @@ add dst-host=*.supabase.co action=allow`}</pre>
                   <button type="submit" className="btn-accent">Crear Empresa y Portal</button>
                 </form>
 
-                {/* Crear Cuenta de Usuario y Asignar Rol/Módulos */}
                 <form onSubmit={handleCreateAppUser} className="card panel">
                   <div className="panel-title">Crear Cuenta de Usuario y Permisos</div>
                   <div className="panel-sub">Asigna el negocio, rol y qué módulos puede ver cada usuario</div>
@@ -1405,7 +1479,6 @@ add dst-host=*.supabase.co action=allow`}</pre>
                 </form>
               </div>
 
-              {/* Matriz de Usuarios y Permisos Activos */}
               <div className="card panel">
                 <div className="panel-title">Matriz de Usuarios, Roles y Permisos por Módulo</div>
                 <div className="panel-sub">Activa o desactiva módulos en tiempo real para cada usuario registrado</div>
