@@ -412,6 +412,7 @@ export default function TecservicesWifiCloudAdmin() {
       .from('organizations')
       .insert({
         name: newOrgForm.orgName,
+        nit: (newOrgForm.nit || '').trim() || 'SIN-NIT',
         primary_color: newOrgForm.primary_color,
         accent_color: newOrgForm.accent_color,
         secondary_color: newOrgForm.secondary_color
