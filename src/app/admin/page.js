@@ -464,7 +464,7 @@ export default function TecservicesWifiCloudAdmin() {
 
     if (siteErr) notify('Error en sede: ' + siteErr.message);
     else {
-      notify(`Empresa "${newOrgForm.orgName}" creada`);
+      notify(`Empresa "${newOrgForm.orgName}" y portal /p/${cleanSlug} creados`);
       setNewOrgForm({
         orgName: '',
         nit: '',
@@ -481,23 +481,37 @@ export default function TecservicesWifiCloudAdmin() {
     }
   };
 
-  const handleUpdateOrg = async (o) => {
+  const handleUpdateOrg = async (o, syncSites = true) => {
+    const cleanNit = (o.nit || '').trim() || 'SIN-NIT';
     const { error } = await supabase
       .from('organizations')
       .update({
         name: o.name,
-        nit: (o.nit || '').trim() || 'SIN-NIT',
+        nit: cleanNit,
         primary_color: o.primary_color,
         accent_color: o.accent_color,
         secondary_color: o.secondary_color
       })
       .eq('id', o.id);
 
-    if (error) notify('Error: ' + error.message);
-    else {
-      notify(`Empresa "${o.name}" actualizada`);
-      loadMasterData();
+    if (error) {
+      notify('Error: ' + error.message);
+      return;
     }
+
+    if (syncSites) {
+      await supabase
+        .from('sites')
+        .update({
+          primary_color: o.primary_color,
+          accent_color: o.accent_color,
+          secondary_color: o.secondary_color
+        })
+        .eq('org_id', o.id);
+    }
+
+    notify(`Empresa "${o.name}" actualizada y colores sincronizados`);
+    loadMasterData();
   };
 
   const handleCreateAppUser = async (e) => {
@@ -961,7 +975,7 @@ export default function TecservicesWifiCloudAdmin() {
                     <div><label className="form-label">Sede</label><input required value={newOrgForm.siteName} onChange={(e) => setNewOrgForm({ ...newOrgForm, siteName: e.target.value })} className="form-input" /></div>
                   </div>
                   <div className="grid-3">
-                    <input placeholder="Slug" value={newOrgForm.siteSlug} onChange={(e) => setNewOrgForm({ ...newOrgForm, siteSlug: e.target.value })} className="form-input" />
+                    <input placeholder="Slug (ej: yeidis-castro)" value={newOrgForm.siteSlug} onChange={(e) => setNewOrgForm({ ...newOrgForm, siteSlug: e.target.value })} className="form-input" />
                     <input placeholder="Dirección" value={newOrgForm.address} onChange={(e) => setNewOrgForm({ ...newOrgForm, address: e.target.value })} className="form-input" />
                     <input placeholder="Teléfono" value={newOrgForm.phone} onChange={(e) => setNewOrgForm({ ...newOrgForm, phone: e.target.value })} className="form-input" />
                   </div>
@@ -1000,7 +1014,7 @@ export default function TecservicesWifiCloudAdmin() {
                           <td><input type="color" value={o.primary_color || '#0f172a'} onChange={(e) => setOrgs((p) => p.map((i) => (i.id === o.id ? { ...i, primary_color: e.target.value } : i)))} /></td>
                           <td><input type="color" value={o.accent_color || '#2563eb'} onChange={(e) => setOrgs((p) => p.map((i) => (i.id === o.id ? { ...i, accent_color: e.target.value } : i)))} /></td>
                           <td><input type="color" value={o.secondary_color || '#eff6ff'} onChange={(e) => setOrgs((p) => p.map((i) => (i.id === o.id ? { ...i, secondary_color: e.target.value } : i)))} /></td>
-                          <td><button type="button" onClick={() => handleUpdateOrg(o)} className="btn-emerald">Guardar</button></td>
+                          <td><button type="button" onClick={() => handleUpdateOrg(o, true)} className="btn-emerald">Guardar</button></td>
                         </tr>
                       ))}
                     </tbody>
